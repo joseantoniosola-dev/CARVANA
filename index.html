@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carvana — Caso de Estudio Interactivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08080f;
+  --surface: #111118;
+  --surface2: #18181f;
+  --surface3: #20202a;
+  --border: #28283a;
+  --border2: #363650;
+  --text: #eaeaf5;
+  --muted: #7070a0;
+  --muted2: #a0a0c8;
+  --accent: #ff6b35;
+  --teal: #4ecdc4;
+  --yellow: #ffe66d;
+  --red: #ff4757;
+  --green: #2ed573;
+  --blue: #748ffc;
+  --purple: #cc5de8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  font-size:15px;
+}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:1000;
+  background:rgba(8,8,15,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;
+  display:flex;align-items:center;gap:0;
+  height:52px;
+}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.3rem;letter-spacing:0.15em;
+  color:var(--accent);margin-right:2rem;
+  flex-shrink:0;
+}
+.nav-chapters{display:flex;gap:0;flex:1;overflow-x:auto;}
+.nav-ch{
+  padding:0 1.1rem;height:52px;
+  display:flex;align-items:center;gap:0.5rem;
+  font-family:'DM Mono',monospace;font-size:0.6rem;
+  letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all 0.2s;white-space:nowrap;
+  border:none;background:transparent;
+}
+.nav-ch:hover{color:var(--text);}
+.nav-ch.active{color:var(--text);border-bottom:2px solid var(--accent);}
+.nav-ch .ch-num{
+  font-size:0.55rem;background:var(--surface2);
+  padding:1px 5px;border-radius:2px;
+  color:var(--muted);
+}
+.nav-ch.active .ch-num{background:var(--accent);color:#fff;}
+
+/* ═══════════════════════════════════════
+   CHAPTERS WRAPPER
+═══════════════════════════════════════ */
+.chapter{
+  min-height:100vh;padding:6rem 0 4rem;
+  display:none;
+}
+.chapter.active{display:block;}
+.ch-inner{max-width:1100px;margin:0 auto;padding:0 2.5rem;}
+
+/* ═══════════════════════════════════════
+   TYPOGRAPHY SYSTEM
+═══════════════════════════════════════ */
+.ch-eyebrow{
+  font-family:'DM Mono',monospace;font-size:0.62rem;
+  letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:0.75rem;
+}
+.ch-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.5rem,5vw,4rem);
+  letter-spacing:0.05em;line-height:1;
+  margin-bottom:0.5rem;
+}
+.ch-title span{color:var(--accent);}
+.ch-subtitle{
+  font-size:1rem;color:var(--muted2);
+  font-weight:300;line-height:1.6;
+  max-width:680px;margin-bottom:2.5rem;
+}
+.section-label{
+  font-family:'DM Mono',monospace;font-size:0.6rem;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:1rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ═══════════════════════════════════════
+   CARDS & SURFACES
+═══════════════════════════════════════ */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:1.5rem;
+  transition:border-color 0.2s;
+}
+.card:hover{border-color:var(--border2);}
+.card-accent{border-top:2px solid var(--accent);}
+.card-teal{border-top:2px solid var(--teal);}
+.card-red{border-top:2px solid var(--red);}
+.card-yellow{border-top:2px solid var(--yellow);}
+.card-green{border-top:2px solid var(--green);}
+.card-blue{border-top:2px solid var(--blue);}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.gap-sm{gap:1rem;}
+
+/* ═══════════════════════════════════════
+   TOOLTIPS / GLOSARIO
+═══════════════════════════════════════ */
+.term{
+  border-bottom:1px dashed var(--teal);
+  color:var(--teal);cursor:help;
+  position:relative;
+}
+.term-tip{
+  position:absolute;bottom:calc(100% + 8px);left:50%;
+  transform:translateX(-50%);
+  background:var(--surface3);border:1px solid var(--teal);
+  border-radius:6px;padding:0.8rem 1rem;
+  width:240px;z-index:100;
+  font-family:'DM Sans',sans-serif;font-size:0.78rem;
+  font-weight:300;color:var(--text);line-height:1.5;
+  opacity:0;pointer-events:none;transition:opacity 0.2s;
+  white-space:normal;text-decoration:none;
+}
+.term:hover .term-tip{opacity:1;}
+
+/* ═══════════════════════════════════════
+   SEMÁFOROS / STATUS
+═══════════════════════════════════════ */
+.status-dot{
+  display:inline-block;width:8px;height:8px;
+  border-radius:50%;margin-right:6px;flex-shrink:0;
+}
+.dot-red{background:var(--red);box-shadow:0 0 6px var(--red);}
+.dot-yellow{background:var(--yellow);box-shadow:0 0 6px var(--yellow);}
+.dot-green{background:var(--green);box-shadow:0 0 6px var(--green);}
+
+.tag{
+  font-family:'DM Mono',monospace;font-size:0.58rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:3px 8px;border-radius:3px;display:inline-flex;
+  align-items:center;gap:5px;
+}
+.tag-red{background:rgba(255,71,87,0.12);color:var(--red);}
+.tag-green{background:rgba(46,213,115,0.12);color:var(--green);}
+.tag-yellow{background:rgba(255,230,109,0.12);color:var(--yellow);}
+.tag-teal{background:rgba(78,205,196,0.12);color:var(--teal);}
+.tag-blue{background:rgba(116,143,252,0.12);color:var(--blue);}
+.tag-accent{background:rgba(255,107,53,0.12);color:var(--accent);}
+
+.val-red{color:var(--red);font-family:'DM Mono',monospace;font-weight:500;}
+.val-green{color:var(--green);font-family:'DM Mono',monospace;font-weight:500;}
+.val-yellow{color:var(--yellow);font-family:'DM Mono',monospace;font-weight:500;}
+.val-teal{color:var(--teal);font-family:'DM Mono',monospace;font-weight:500;}
+.val-muted{color:var(--muted);font-family:'DM Mono',monospace;}
+
+/* ═══════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════ */
+.progress-bar{
+  height:4px;background:var(--border);
+  border-radius:2px;overflow:hidden;
+  margin:0.4rem 0;
+}
+.progress-fill{height:100%;border-radius:2px;transition:width 0.6s;}
+
+/* ═══════════════════════════════════════
+   HIGHLIGHT BOX
+═══════════════════════════════════════ */
+.callout{
+  border-radius:6px;padding:1.2rem 1.5rem;
+  font-size:0.85rem;line-height:1.7;
+  border-left:3px solid;
+}
+.callout-info{background:rgba(116,143,252,0.06);border-color:var(--blue);color:var(--muted2);}
+.callout-warn{background:rgba(255,230,109,0.06);border-color:var(--yellow);color:var(--muted2);}
+.callout-danger{background:rgba(255,71,87,0.06);border-color:var(--red);color:var(--muted2);}
+.callout-success{background:rgba(46,213,115,0.06);border-color:var(--green);color:var(--muted2);}
+.callout strong{color:var(--text);}
+
+/* ═══════════════════════════════════════
+   TIMELINE
+═══════════════════════════════════════ */
+.timeline{display:flex;flex-direction:column;gap:0;}
+.tl-item{
+  display:grid;grid-template-columns:80px 24px 1fr;
+  gap:0;min-height:80px;
+}
+.tl-date{
+  padding:1rem 1rem 1rem 0;
+  font-family:'DM Mono',monospace;font-size:0.62rem;
+  color:var(--muted);text-align:right;letter-spacing:0.08em;
+  padding-top:1.2rem;
+}
+.tl-spine{
+  display:flex;flex-direction:column;align-items:center;
+  padding-top:1.2rem;
+}
+.tl-dot{
+  width:12px;height:12px;border-radius:50%;
+  flex-shrink:0;z-index:1;
+  border:2px solid var(--bg);
+}
+.tl-line{width:1px;flex:1;background:var(--border);margin-top:4px;}
+.tl-item:last-child .tl-line{display:none;}
+.tl-body{
+  padding:1rem 0 1.5rem 1rem;
+  border-left:1px solid var(--border);
+}
+.tl-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1rem;
+  letter-spacing:0.1em;margin-bottom:0.4rem;
+}
+.tl-text{font-size:0.8rem;color:var(--muted2);line-height:1.6;margin-bottom:0.6rem;}
+.tl-impact{
+  font-family:'DM Mono',monospace;font-size:0.62rem;
+  padding:4px 10px;border-radius:3px;border-left:2px solid;
+  display:inline-block;
+}
+
+/* ═══════════════════════════════════════
+   BATHTUB / BAÑERA ANALOGY
+═══════════════════════════════════════ */
+.bathtub{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:2rem;
+  position:relative;overflow:hidden;
+}
+.bathtub-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1.1rem;
+  letter-spacing:0.1em;margin-bottom:1.5rem;color:var(--muted2);
+}
+.bt-row{
+  display:flex;align-items:center;gap:1rem;
+  margin-bottom:6px;
+}
+.bt-label{
+  width:180px;flex-shrink:0;font-size:0.78rem;
+  color:var(--muted2);text-align:right;
+}
+.bt-bar-track{
+  flex:1;height:28px;background:var(--surface2);
+  border-radius:4px;overflow:hidden;position:relative;
+}
+.bt-bar-fill{
+  height:100%;border-radius:4px;
+  display:flex;align-items:center;
+  padding-left:10px;
+  font-family:'DM Mono',monospace;font-size:0.65rem;
+  font-weight:500;transition:width 0.7s cubic-bezier(.4,0,.2,1);
+  min-width:60px;
+}
+.bt-val{
+  width:90px;flex-shrink:0;
+  font-family:'DM Mono',monospace;font-size:0.72rem;
+  text-align:right;
+}
+
+/* ═══════════════════════════════════════
+   LOAN FLOW DIAGRAM
+═══════════════════════════════════════ */
+.loan-actors{
+  display:flex;align-items:stretch;gap:0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;overflow:hidden;
+}
+.la-actor{
+  flex:1;padding:1.5rem 1rem;text-align:center;
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+}
+.la-actor:last-child{border-right:none;}
+.la-icon{font-size:2rem;}
+.la-name{
+  font-family:'Bebas Neue',sans-serif;font-size:0.9rem;
+  letter-spacing:0.15em;
+}
+.la-desc{font-size:0.72rem;color:var(--muted);line-height:1.4;}
+.la-connector{
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:1rem;min-width:80px;
+}
+.la-arrow{font-size:1.4rem;}
+.la-arrow-label{
+  font-family:'DM Mono',monospace;font-size:0.58rem;
+  text-align:center;line-height:1.4;margin-top:4px;
+}
+.la-highlight{border:1px solid var(--teal);}
+
+/* ═══════════════════════════════════════
+   DECISION SIMULATOR
+═══════════════════════════════════════ */
+.sim-options{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);border-radius:6px;
+  overflow:hidden;margin-bottom:1.5rem;
+}
+.sim-opt{
+  background:var(--surface);padding:1.5rem;
+  cursor:pointer;transition:background 0.2s;
+  border-bottom:3px solid transparent;
+  position:relative;
+}
+.sim-opt:hover{background:var(--surface2);}
+.sim-opt.selected{background:var(--surface2);border-bottom-color:var(--accent);}
+.sim-opt-icon{font-size:2rem;margin-bottom:0.75rem;}
+.sim-opt-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1.1rem;
+  letter-spacing:0.1em;margin-bottom:0.5rem;
+}
+.sim-opt-desc{font-size:0.78rem;color:var(--muted2);line-height:1.5;}
+.sim-opt-risk{
+  margin-top:0.75rem;font-family:'DM Mono',monospace;
+  font-size:0.6rem;letter-spacing:0.1em;
+}
+.sim-selected-badge{
+  position:absolute;top:0.75rem;right:0.75rem;
+  background:var(--accent);color:#fff;
+  font-family:'DM Mono',monospace;font-size:0.55rem;
+  letter-spacing:0.1em;padding:2px 7px;border-radius:2px;
+  display:none;
+}
+.sim-opt.selected .sim-selected-badge{display:block;}
+
+.sim-result{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;overflow:hidden;
+  transition:all 0.3s;
+}
+.sim-result-header{
+  padding:1rem 1.5rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:1rem;
+}
+.sim-result-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1.2rem;
+  letter-spacing:0.1em;
+}
+.sim-result-body{padding:1.5rem;}
+
+.stakeholder-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);border-radius:6px;
+  overflow:hidden;margin-top:1rem;
+}
+.sh-card{
+  background:var(--surface);padding:1.2rem;
+  display:flex;flex-direction:column;gap:0.5rem;
+}
+.sh-icon{font-size:1.5rem;}
+.sh-name{
+  font-family:'DM Mono',monospace;font-size:0.62rem;
+  letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--muted);
+}
+.sh-impact{font-size:0.82rem;color:var(--text);line-height:1.5;}
+.sh-meter{display:flex;align-items:center;gap:0.5rem;margin-top:0.25rem;}
+.sh-meter-label{font-size:0.7rem;color:var(--muted);width:60px;flex-shrink:0;}
+.sh-meter-bar{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.sh-meter-fill{height:100%;border-radius:3px;transition:width 0.6s;}
+
+.impact-row{
+  display:grid;grid-template-columns:130px 1fr 110px;
+  gap:1rem;align-items:center;
+  padding:0.7rem 0;
+  border-bottom:1px solid var(--border);
+}
+.impact-row:last-child{border-bottom:none;}
+.impact-label{font-size:0.8rem;color:var(--muted2);}
+.impact-bar-wrap{position:relative;}
+.impact-bar-track{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.impact-bar-fill{height:100%;border-radius:4px;transition:width 0.7s;}
+.impact-val{
+  font-family:'DM Mono',monospace;font-size:0.72rem;
+  text-align:right;
+}
+
+/* ═══════════════════════════════════════
+   WHAT HAPPENED REVEAL
+═══════════════════════════════════════ */
+.reveal-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;overflow:hidden;
+  cursor:pointer;transition:border-color 0.2s;
+}
+.reveal-card:hover{border-color:var(--border2);}
+.reveal-header{
+  padding:1rem 1.5rem;display:flex;
+  justify-content:space-between;align-items:center;
+}
+.reveal-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1rem;
+  letter-spacing:0.1em;
+}
+.reveal-toggle{
+  font-family:'DM Mono',monospace;font-size:0.7rem;
+  color:var(--accent);transition:transform 0.3s;
+}
+.reveal-body{
+  max-height:0;overflow:hidden;
+  transition:max-height 0.4s ease;
+  border-top:1px solid transparent;
+}
+.reveal-card.open .reveal-body{
+  max-height:600px;
+  border-top-color:var(--border);
+}
+.reveal-card.open .reveal-toggle{transform:rotate(180deg);}
+.reveal-inner{padding:1.5rem;}
+
+/* ═══════════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════════ */
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:1.2rem 1.5rem;
+}
+.stat-label{
+  font-family:'DM Mono',monospace;font-size:0.6rem;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:0.5rem;
+}
+.stat-value{
+  font-family:'Bebas Neue',sans-serif;font-size:2.2rem;
+  letter-spacing:0.05em;line-height:1;margin-bottom:0.3rem;
+}
+.stat-note{font-size:0.75rem;color:var(--muted);line-height:1.4;}
+
+/* ═══════════════════════════════════════
+   CHAPTER 0 HERO
+═══════════════════════════════════════ */
+#ch0{
+  background:radial-gradient(ellipse at 30% 20%, rgba(255,107,53,0.08) 0%, transparent 60%),
+             radial-gradient(ellipse at 70% 80%, rgba(78,205,196,0.05) 0%, transparent 50%),
+             var(--bg);
+}
+.hero-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:3rem;align-items:center;min-height:80vh;
+  padding-top:2rem;
+}
+.hero-left{}
+.hero-badge{
+  font-family:'DM Mono',monospace;font-size:0.62rem;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:1rem;
+  display:flex;align-items:center;gap:0.75rem;
+}
+.hero-badge::before{
+  content:'';width:24px;height:1px;background:var(--accent);
+}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3rem,7vw,5.5rem);
+  letter-spacing:0.03em;line-height:0.95;
+  margin-bottom:1.5rem;
+}
+.hero-title .line2{color:var(--accent);}
+.hero-subtitle{
+  font-size:1rem;color:var(--muted2);line-height:1.7;
+  max-width:480px;margin-bottom:2rem;
+}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:0.75rem;
+  background:var(--accent);color:#fff;
+  font-family:'DM Mono',monospace;font-size:0.7rem;
+  letter-spacing:0.15em;text-transform:uppercase;
+  padding:0.8rem 1.5rem;border-radius:4px;
+  cursor:pointer;border:none;
+  transition:background 0.2s,transform 0.2s;
+}
+.hero-cta:hover{background:#ff5520;transform:translateY(-1px);}
+
+.hero-right{
+  display:flex;flex-direction:column;gap:1rem;
+}
+.hero-kpi{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:1.2rem 1.5rem;
+  display:flex;align-items:center;gap:1.5rem;
+  transition:border-color 0.2s;
+}
+.hero-kpi:hover{border-color:var(--border2);}
+.hk-icon{font-size:2rem;flex-shrink:0;}
+.hk-val{
+  font-family:'Bebas Neue',sans-serif;font-size:1.8rem;
+  letter-spacing:0.05em;line-height:1;
+}
+.hk-label{font-size:0.78rem;color:var(--muted);margin-top:2px;}
+
+/* ═══════════════════════════════════════
+   CHAPTER NAVIGATION BUTTONS
+═══════════════════════════════════════ */
+.ch-nav-row{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-top:3rem;
+  padding-top:2rem;border-top:1px solid var(--border);
+}
+.ch-nav-btn{
+  display:flex;align-items:center;gap:0.5rem;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--muted2);font-family:'DM Mono',monospace;
+  font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.6rem 1.2rem;border-radius:4px;cursor:pointer;
+  transition:all 0.2s;
+}
+.ch-nav-btn:hover{background:var(--surface2);color:var(--text);}
+.ch-nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.ch-nav-btn.primary:hover{background:#ff5520;}
+.ch-nav-btn:disabled{opacity:0.3;cursor:not-allowed;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     NAVIGATION
+═══════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo">CVNA</div>
+  <div class="nav-chapters">
+    <button class="nav-ch active" onclick="goTo(0)" id="nav0">
+      <span class="ch-num">0</span> La Historia
+    </button>
+    <button class="nav-ch" onclick="goTo(1)" id="nav1">
+      <span class="ch-num">1</span> El Modelo
+    </button>
+    <button class="nav-ch" onclick="goTo(2)" id="nav2">
+      <span class="ch-num">2</span> Los Flujos
+    </button>
+    <button class="nav-ch" onclick="goTo(3)" id="nav3">
+      <span class="ch-num">3</span> La Crisis
+    </button>
+    <button class="nav-ch" onclick="goTo(4)" id="nav4">
+      <span class="ch-num">4</span> La Decisión
+    </button>
+    <button class="nav-ch" onclick="goTo(5)" id="nav5">
+      <span class="ch-num">5</span> El Desenlace
+    </button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     CAPÍTULO 0 — LA HISTORIA
+═══════════════════════════════════════ -->
+<div class="chapter active" id="ch0">
+<div class="ch-inner">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <div class="hero-badge">Caso DTI-1276 · PYMEX Sevilla 2026</div>
+      <h1 class="hero-title">
+        CARVANA<br>
+        <span class="line2">Y EL PRECIO<br>DE INNOVAR</span>
+      </h1>
+      <p class="hero-subtitle">
+        Una startup que revolucionó la compra de coches usados, creció de 0 a 14.000 millones en ventas en 10 años… y en diciembre de 2022 estaba al borde de la quiebra.
+        <br><br>Este caso te pone en el lugar del CEO. La decisión es tuya.
+      </p>
+      <button class="hero-cta" onclick="goTo(1)">Empezar el caso →</button>
+    </div>
+    <div class="hero-right">
+      <div class="hero-kpi">
+        <div class="hk-icon">📅</div>
+        <div>
+          <div class="hk-val">2012</div>
+          <div class="hk-label">Año de fundación por Ernest García III en Arizona</div>
+        </div>
+      </div>
+      <div class="hero-kpi">
+        <div class="hk-icon">📈</div>
+        <div>
+          <div class="hk-val" style="color:var(--green)">360$</div>
+          <div class="hk-label">Precio máximo de la acción — agosto 2021</div>
+        </div>
+      </div>
+      <div class="hero-kpi">
+        <div class="hk-icon">📉</div>
+        <div>
+          <div class="hk-val" style="color:var(--red)">4$</div>
+          <div class="hk-label">Precio de la acción — diciembre 2022 (−98%)</div>
+        </div>
+      </div>
+      <div class="hero-kpi">
+        <div class="hk-icon">💸</div>
+        <div>
+          <div class="hk-val" style="color:var(--red)">8.820M$</div>
+          <div class="hk-label">Deuda total acumulada al cierre de 2022</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIÉN ES CARVANA -->
+  <div style="margin-top:1rem;">
+    <div class="section-label">¿Quién es Carvana?</div>
+    <div class="grid-3">
+      <div class="card card-accent">
+        <div style="font-size:1.8rem;margin-bottom:0.75rem;">🚗</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:0.1em;margin-bottom:0.5rem;">LA IDEA</div>
+        <p style="font-size:0.82rem;color:var(--muted2);line-height:1.6;">Comprar un coche usado era un proceso lento, opaco y estresante. Carvana lo convirtió en algo tan sencillo como pedir comida a domicilio: todo desde el móvil, sin ir a ningún concesionario.</p>
+      </div>
+      <div class="card card-teal">
+        <div style="font-size:1.8rem;margin-bottom:0.75rem;">🏗️</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:0.1em;margin-bottom:0.5rem;">LA INNOVACIÓN</div>
+        <p style="font-size:0.82rem;color:var(--muted2);line-height:1.6;">Inventó las "vending machines" de coches: torres automatizadas donde recogías tu coche con una moneda gigante. No solo funcional — un golpe de marketing brillante que la diferenció de todo.</p>
+      </div>
+      <div class="card card-yellow">
+        <div style="font-size:1.8rem;margin-bottom:0.75rem;">📊</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:0.1em;margin-bottom:0.5rem;">EL CRECIMIENTO</div>
+        <p style="font-size:0.82rem;color:var(--muted2);line-height:1.6;">De startup en Arizona a operar en todos los estados de EEUU en menos de una década. En 2021, sus ingresos crecieron un 129% en un solo año. Wall Street la adoraba.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- LA NOCHE DEL 19 DE DICIEMBRE -->
+  <div style="margin-top:2.5rem;">
+    <div class="section-label">La noche que lo cambió todo</div>
+    <div class="card" style="border-left:3px solid var(--accent);padding:2rem;">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:start;">
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.15em;color:var(--accent);margin-bottom:0.75rem;">LUNES 19 DIC 2022 · TEMPE, ARIZONA</div>
+          <p style="font-size:0.92rem;color:var(--muted2);line-height:1.8;margin-bottom:1rem;">
+            Ernest García III mira los rostros tensos del Consejo de Administración. Los gráficos en la pantalla cuentan una historia brutal: la acción ha caído un 98% en 16 meses, la deuda supera los 8.800 millones y el flujo de caja es profundamente negativo.
+          </p>
+          <p style="font-size:0.92rem;color:var(--muted2);line-height:1.8;">
+            La pregunta no se ha dicho en voz alta, pero flota en el aire: <strong style="color:var(--text);">¿cerramos o peleamos?</strong>
+          </p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;min-width:180px;">
+          <div class="tag tag-red"><span class="status-dot dot-red"></span>Deuda: 8.820M$</div>
+          <div class="tag tag-red"><span class="status-dot dot-red"></span>Acción: −98%</div>
+          <div class="tag tag-red"><span class="status-dot dot-red"></span>FCO: −1.324M$</div>
+          <div class="tag tag-yellow"><span class="status-dot dot-yellow"></span>Caja: 755M$</div>
+          <div class="tag tag-yellow"><span class="status-dot dot-yellow"></span>Empleados: miles</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ch-nav-row">
+    <button class="ch-nav-btn" disabled>← Anterior</button>
+    <div style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:0.1em;">CAPÍTULO 0 DE 5</div>
+    <button class="ch-nav-btn primary" onclick="goTo(1)">Siguiente: El Modelo →</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CAPÍTULO 1 — EL MODELO DE NEGOCIO
+═══════════════════════════════════════ -->
+<div class="chapter" id="ch1">
+<div class="ch-inner">
+  <div class="ch-eyebrow">Capítulo 1 de 5</div>
+  <h2 class="ch-title">EL MODELO <span>DE NEGOCIO</span></h2>
+  <p class="ch-subtitle">¿Cómo gana dinero Carvana? ¿Por qué fue tan disruptivo? ¿Y dónde estaba la trampa oculta?</p>
+
+  <!-- CICLO OPERATIVO -->
+  <div class="section-label">El ciclo de negocio — 4 pasos</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:2rem;">
+    <div style="background:var(--surface);padding:1.5rem;position:relative;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--surface2);position:absolute;right:0.75rem;top:0.25rem;line-height:1;">01</div>
+      <div style="font-size:1.8rem;margin-bottom:0.75rem;">🛒</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.95rem;letter-spacing:0.1em;color:var(--teal);margin-bottom:0.5rem;">COMPRA</div>
+      <p style="font-size:0.78rem;color:var(--muted2);line-height:1.5;margin-bottom:0.75rem;">Adquiere coches en subastas, de particulares o como parte de un intercambio (trade-in).</p>
+      <div class="tag tag-red">↓ Sale caja</div>
+    </div>
+    <div style="background:var(--surface);padding:1.5rem;position:relative;border-left:1px solid var(--border);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--surface2);position:absolute;right:0.75rem;top:0.25rem;line-height:1;">02</div>
+      <div style="font-size:1.8rem;margin-bottom:0.75rem;">🔧</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.95rem;letter-spacing:0.1em;color:var(--teal);margin-bottom:0.5rem;">REACONDICIONAMIENTO</div>
+      <p style="font-size:0.78rem;color:var(--muted2);line-height:1.5;margin-bottom:0.75rem;">Revisión técnica, reparación y fotografiado 360° en centros propios. ~1.200$ por vehículo.</p>
+      <div class="tag tag-red">↓ Sale caja</div>
+    </div>
+    <div style="background:var(--surface);padding:1.5rem;position:relative;border-left:1px solid var(--border);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--surface2);position:absolute;right:0.75rem;top:0.25rem;line-height:1;">03</div>
+      <div style="font-size:1.8rem;margin-bottom:0.75rem;">💻</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.95rem;letter-spacing:0.1em;color:var(--teal);margin-bottom:0.5rem;">VENTA ONLINE</div>
+      <p style="font-size:0.78rem;color:var(--muted2);line-height:1.5;margin-bottom:0.75rem;">Plataforma 100% digital. El cliente compra desde casa, financia en el momento y recibe el coche en 48h.</p>
+      <div class="tag tag-green">↑ Entra caja</div>
+    </div>
+    <div style="background:var(--surface);padding:1.5rem;position:relative;border-left:1px solid var(--border);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--surface2);position:absolute;right:0.75rem;top:0.25rem;line-height:1;">04</div>
+      <div style="font-size:1.8rem;margin-bottom:0.75rem;">🏦</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.95rem;letter-spacing:0.1em;color:var(--accent);margin-bottom:0.5rem;">VENTA DEL PRÉSTAMO ⚡</div>
+      <p style="font-size:0.78rem;color:var(--muted2);line-height:1.5;margin-bottom:0.75rem;">Carvana financia al cliente y luego vende ese préstamo a un banco para recuperar caja. <strong style="color:var(--accent);">Este paso es crítico.</strong></p>
+      <div class="tag tag-yellow">? Depende del mercado</div>
+    </div>
+  </div>
+
+  <!-- PASO 4 EXPLICADO -->
+  <div class="section-label">¿Por qué el paso 4 es el más importante?</div>
+  <div class="callout callout-info" style="margin-bottom:1.5rem;">
+    <strong>El punto más difícil de entender — y el más importante del caso.</strong> Carvana no es un banco, pero actúa como uno temporalmente. Cuando un cliente financia su coche, Carvana pone el dinero primero y luego intenta vender ese préstamo a un banco real para recuperar la liquidez y reiniciar el ciclo. Si no puede vender el préstamo, el dinero se queda bloqueado y la máquina se detiene.
+  </div>
+
+  <div class="loan-actors">
+    <div class="la-actor">
+      <div class="la-icon">👤</div>
+      <div class="la-name" style="color:var(--blue);">CLIENTE</div>
+      <div class="la-desc">Quiere un coche de 20.000$. Paga 3.000$ de entrada y necesita financiar 17.000$.</div>
+      <div style="margin-top:0.5rem;" class="tag tag-blue">Firma contrato con Carvana</div>
+    </div>
+    <div class="la-connector">
+      <div class="la-arrow" style="color:var(--teal);">→</div>
+      <div class="la-arrow-label" style="color:var(--teal);">Préstamo<br>17.000$ / 5 años</div>
+    </div>
+    <div class="la-actor la-highlight">
+      <div class="la-icon">🏢</div>
+      <div class="la-name" style="color:var(--accent);">CARVANA</div>
+      <div class="la-desc">Presta 17.000$ al cliente. Ahora tiene un activo: "el cliente me debe 17.000$". Pero necesita ese dinero para comprar más coches.</div>
+      <div style="margin-top:0.5rem;" class="tag tag-accent">Busca vender el préstamo</div>
+    </div>
+    <div class="la-connector">
+      <div class="la-arrow" id="loanArrow" style="color:var(--green);">→</div>
+      <div class="la-arrow-label" id="loanArrowLabel" style="color:var(--green);">Vende cartera<br>16.500$ (hoy)</div>
+    </div>
+    <div class="la-actor" id="bankActor">
+      <div class="la-icon">🏦</div>
+      <div class="la-name" style="color:var(--green);">BANCO</div>
+      <div class="la-desc">Compra el derecho a cobrar las cuotas al cliente. Paga 16.500$ a Carvana hoy a cambio de cobrar más en 5 años.</div>
+      <div style="margin-top:0.5rem;" class="tag tag-green">Carvana recupera caja</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:1rem;margin-top:0.75rem;">
+    <button onclick="showLoan2021()" style="background:rgba(46,213,115,0.1);border:1px solid var(--green);color:var(--green);font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;padding:0.5rem 1rem;border-radius:4px;cursor:pointer;">✓ Ver en 2021 (funcionaba)</button>
+    <button onclick="showLoan2022()" style="background:rgba(255,71,87,0.1);border:1px solid var(--red);color:var(--red);font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;padding:0.5rem 1rem;border-radius:4px;cursor:pointer;">✗ Ver en 2022 (se rompió)</button>
+  </div>
+  <div id="loanExplainer" style="margin-top:1rem;display:none;"></div>
+
+  <!-- FUENTES DE INGRESO -->
+  <div class="section-label" style="margin-top:2.5rem;">Las tres fuentes de ingreso</div>
+  <div class="grid-3">
+    <div class="card card-blue">
+      <div class="tag tag-blue" style="margin-bottom:0.75rem;">Principal · ~85%</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:0.08em;margin-bottom:0.5rem;">VENTA DE VEHÍCULOS</div>
+      <p style="font-size:0.78rem;color:var(--muted2);line-height:1.5;margin-bottom:1rem;">Compra barato, recondicionando y vende con margen. El margen es ajustado: ~1.000-2.000$ por coche. El negocio es de <strong style="color:var(--text);">volumen, no de margen</strong>.</p>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:4px;">
+          <span>Margen bruto 2021</span><span style="color:var(--green);">15%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:75%;background:var(--green);"></div></div>
+        <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:4px;margin-top:6px;">
+          <span>Margen bruto 2022</span><span style="color:var(--red);">9,2%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:46%;background:var(--red);"></div></div>
+      </div>
+    </div>
+    <div class="card card-teal">
+      <div class="tag tag-teal" style="margin-bottom:0.75rem;">Estratégico · ~10%</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:0.08em;margin-bottom:0.5rem;">SERVICIOS FINANCIEROS</div>
+      <p style="font-size:0.78rem;color:var(--muted2);line-height:1.5;margin-bottom:1rem;">Origina préstamos y los vende a bancos. Cobra comisión por cada préstamo vendido. <strong style="color:var(--accent);">Es la pieza crítica del flujo de caja.</strong> En 2022 se rompió.</p>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:4px;">
+          <span>Impacto FCO 2021</span><span style="color:var(--green);">+291M</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:50%;background:var(--green);"></div></div>
+        <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:4px;margin-top:6px;">
+          <span>Impacto FCO 2022</span><span style="color:var(--red);">−727M</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:80%;background:var(--red);"></div></div>
+      </div>
+    </div>
+    <div class="card card-yellow">
+      <div class="tag tag-yellow" style="margin-bottom:0.75rem;">Complementario · ~5%</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:0.08em;margin-bottom:0.5rem;">GARANTÍAS Y SEGUROS</div>
+      <p style="font-size:0.78rem;color:var(--muted2);line-height:1.5;margin-bottom:1rem;">Garantía de devolución de 7 días, garantías extendidas con talleres asociados. Genera confianza y complementa el margen por vehículo.</p>
+      <div class="tag tag-yellow" style="margin-top:0.5rem;"><span class="status-dot dot-yellow"></span>En riesgo en 2022 por dudas sobre quiebra</div>
+    </div>
+  </div>
+
+  <!-- EL MOAT -->
+  <div class="section-label" style="margin-top:2.5rem;">Las ventajas competitivas ("el moat")</div>
+  <div class="callout callout-info" style="margin-bottom:1.5rem;">
+    <strong>¿Qué es un "moat"?</strong> El término viene de Warren Buffett. Es el "foso" que rodea un castillo: las ventajas que hacen que los competidores no puedan copiarte fácilmente. Un moat fuerte significa que aunque alguien quiera hacerte la competencia, le costará mucho tiempo y dinero.
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden;">
+    <div style="background:var(--surface);padding:1.2rem;text-align:center;">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem;">💻</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--blue);text-transform:uppercase;margin-bottom:0.4rem;">Tecnología</div>
+      <div style="font-size:0.72rem;color:var(--muted);line-height:1.4;">10 años de plataforma propietaria, fotos 360°, IA de precios</div>
+      <div class="tag tag-green" style="margin-top:0.5rem;font-size:0.55rem;">Intacto</div>
+    </div>
+    <div style="background:var(--surface);padding:1.2rem;text-align:center;border-left:1px solid var(--border);">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem;">🏗️</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--accent);text-transform:uppercase;margin-bottom:0.4rem;">Logística</div>
+      <div style="font-size:0.72rem;color:var(--muted);line-height:1.4;">Centros de reacondicionamiento + vending machines. 4.000M$ en capex.</div>
+      <div class="tag tag-yellow" style="margin-top:0.5rem;font-size:0.55rem;">Comprometido</div>
+    </div>
+    <div style="background:var(--surface);padding:1.2rem;text-align:center;border-left:1px solid var(--border);">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem;">🏷️</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--teal);text-transform:uppercase;margin-bottom:0.4rem;">Marca</div>
+      <div style="font-size:0.72rem;color:var(--muted);line-height:1.4;">Reconocida como el "Amazon de los coches". Millones de clientes.</div>
+      <div class="tag tag-yellow" style="margin-top:0.5rem;font-size:0.55rem;">Dañado</div>
+    </div>
+    <div style="background:var(--surface);padding:1.2rem;text-align:center;border-left:1px solid var(--border);">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem;">📊</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--yellow);text-transform:uppercase;margin-bottom:0.4rem;">Datos</div>
+      <div style="font-size:0.72rem;color:var(--muted);line-height:1.4;">Millones de transacciones. Ventaja en pricing y experiencia.</div>
+      <div class="tag tag-green" style="margin-top:0.5rem;font-size:0.55rem;">Intacto</div>
+    </div>
+    <div style="background:var(--surface);padding:1.2rem;text-align:center;border-left:1px solid var(--border);">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem;">🔄</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--purple);text-transform:uppercase;margin-bottom:0.4rem;">Digital puro</div>
+      <div style="font-size:0.72rem;color:var(--muted);line-height:1.4;">Sin concesionarios. Estructura de costes radicalmente diferente.</div>
+      <div class="tag tag-green" style="margin-top:0.5rem;font-size:0.55rem;">Intacto</div>
+    </div>
+  </div>
+
+  <div class="callout callout-warn" style="margin-top:1.5rem;">
+    <strong>La pregunta clave para el caso:</strong> Si el moat está mayormente intacto y el negocio tiene sentido, ¿por qué está en crisis? La respuesta no está en el modelo de negocio sino en <strong>cómo se financió el crecimiento</strong>. Eso lo exploramos en el siguiente capítulo.
+  </div>
+
+  <div class="ch-nav-row">
+    <button class="ch-nav-btn" onclick="goTo(0)">← La Historia</button>
+    <div style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:0.1em;">CAPÍTULO 1 DE 5</div>
+    <button class="ch-nav-btn primary" onclick="goTo(2)">Siguiente: Los Flujos →</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CAPÍTULO 2 — LOS FLUJOS DE CAJA
+═══════════════════════════════════════ -->
+<div class="chapter" id="ch2">
+<div class="ch-inner">
+  <div class="ch-eyebrow">Capítulo 2 de 5</div>
+  <h2 class="ch-title">LOS <span>FLUJOS DE CAJA</span></h2>
+  <p class="ch-subtitle">¿Cómo puede una empresa con 13.600M$ en ventas estar al borde de la quiebra? La respuesta está en entender la diferencia entre ingresos y caja.</p>
+
+  <!-- ANALOGÍA LA BAÑERA -->
+  <div class="section-label">La analogía de la bañera 🛁</div>
+  <div class="callout callout-info" style="margin-bottom:1.5rem;">
+    <strong>Ingresos ≠ Caja.</strong> Imagina una bañera. El grifo son los ingresos (el dinero que entra cuando vendes coches). Pero la bañera tiene varios agujeros por donde el agua sale constantemente: costes, deuda, inversiones, préstamos bloqueados. Si los agujeros drenan más rápido de lo que entra el agua, la bañera se vacía aunque el grifo esté abierto.
+  </div>
+
+  <div class="bathtub">
+    <div class="bathtub-title">CARVANA 2022 — La bañera con demasiados agujeros</div>
+    <div class="bt-row">
+      <div class="bt-label">🚿 Ingresos por ventas</div>
+      <div class="bt-bar-track">
+        <div class="bt-bar-fill" style="width:97%;background:var(--green);color:#fff;">+13.604M</div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+    <div class="bt-row">
+      <div class="bt-label">⬇ Coste de los coches</div>
+      <div class="bt-bar-track">
+        <div class="bt-bar-fill" style="width:88%;background:rgba(255,71,87,0.7);color:#fff;">−12.351M</div>
+      </div>
+    </div>
+    <div class="bt-row">
+      <div class="bt-label">⬇ Gastos de estructura</div>
+      <div class="bt-bar-track">
+        <div class="bt-bar-fill" style="width:17%;background:rgba(255,107,53,0.7);color:#fff;">−2.399M</div>
+      </div>
+    </div>
+    <div class="bt-row">
+      <div class="bt-label">⬇ Intereses deuda</div>
+      <div class="bt-bar-track">
+        <div class="bt-bar-fill" style="width:3.5%;background:rgba(204,93,232,0.7);color:#fff;min-width:50px;">−486M</div>
+      </div>
+    </div>
+    <div class="bt-row">
+      <div class="bt-label">⬇ Préstamos bloqueados</div>
+      <div class="bt-bar-track">
+        <div class="bt-bar-fill" style="width:5.2%;background:rgba(255,71,87,0.9);color:#fff;min-width:60px;">−727M</div>
+      </div>
+    </div>
+    <div class="bt-row">
+      <div class="bt-label">⬇ Inversiones (CAPEX)</div>
+      <div class="bt-bar-track">
+        <div class="bt-bar-fill" style="width:3.7%;background:rgba(116,143,252,0.7);color:#fff;min-width:50px;">−512M</div>
+      </div>
+    </div>
+    <div style="height:8px;border-top:1px dashed var(--border);margin:8px 0;"></div>
+    <div class="bt-row">
+      <div class="bt-label" style="color:var(--red);font-weight:600;">💧 Caja que queda</div>
+      <div class="bt-bar-track">
+        <div class="bt-bar-fill" style="width:5.5%;background:var(--red);color:#fff;min-width:80px;">−1.324M FCO</div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);">* La bañera no se vació del todo porque en paralelo entraron 3.907M en nueva deuda y ampliaciones de capital (el cubo de agua de emergencia)</div>
+  </div>
+
+  <!-- EVOLUCIÓN FLUJOS -->
+  <div class="section-label" style="margin-top:2.5rem;">Evolución 2019–2022 — Los tres flujos clave</div>
+  <div class="grid-3" style="margin-bottom:1.5rem;">
+    <div class="card card-blue">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.8rem;letter-spacing:0.15em;color:var(--muted);margin-bottom:0.75rem;">FLUJO DE CAJA OPERATIVO (FCO)</div>
+      <p style="font-size:0.75rem;color:var(--muted2);line-height:1.5;margin-bottom:1rem;">El dinero que genera o consume el negocio en su operación diaria. Si es negativo, el negocio gasta más caja de la que genera.</p>
+      <div id="fcoChart"></div>
+    </div>
+    <div class="card card-accent">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.8rem;letter-spacing:0.15em;color:var(--muted);margin-bottom:0.75rem;">FREE CASH FLOW (FCL)</div>
+      <p style="font-size:0.75rem;color:var(--muted2);line-height:1.5;margin-bottom:1rem;">FCO menos inversiones (CAPEX). Es el dinero libre que queda después de mantener y hacer crecer el negocio. Siempre negativo en Carvana.</p>
+      <div id="fclChart"></div>
+    </div>
+    <div class="card card-teal">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.8rem;letter-spacing:0.15em;color:var(--muted);margin-bottom:0.75rem;">FINANCIACIÓN EXTERNA</div>
+      <p style="font-size:0.75rem;color:var(--muted2);line-height:1.5;margin-bottom:1rem;">Caja que entra de nueva deuda + ampliaciones de capital. Carvana sobrevivió gracias a esto. Sin ello, habría quebrado años antes.</p>
+      <div id="finChart"></div>
+    </div>
+  </div>
+
+  <div class="callout callout-warn">
+    <strong>Dato clave:</strong> Carvana <strong>nunca generó caja operativa positiva</strong> en ninguno de los cuatro años analizados (2019–2022). La empresa siempre consumió más caja de la que generó. Sobrevivió porque los mercados financieros seguían prestándole dinero. Cuando eso cambió, la crisis fue inevitable.
+  </div>
+
+  <!-- TABLA DESGLOSADA -->
+  <div class="section-label" style="margin-top:2.5rem;">El desglose completo — Cada línea importa</div>
+  <div id="flowTable" style="background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;"></div>
+
+  <!-- EL PROBLEMA DE LOS PRÉSTAMOS -->
+  <div class="section-label" style="margin-top:2.5rem;">El número que lo explica todo</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+    <div class="card card-red">
+      <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;color:var(--muted);margin-bottom:0.5rem;">PRÉSTAMOS ORIGINADOS — VARIACIÓN</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1rem;">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);">2021</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--green);">+291M</div>
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--border);">→</div>
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);">2022</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--red);">−727M</div>
+        </div>
+      </div>
+      <div style="padding:0.75rem;background:rgba(255,71,87,0.08);border-radius:4px;border-left:2px solid var(--red);">
+        <div style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--red);margin-bottom:0.25rem;">DIFERENCIA: −1.018M</div>
+        <div style="font-size:0.75rem;color:var(--muted2);">Esto explica por qué el FCO real (−1.324M) fue casi el doble del presupuestado (−540M)</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;color:var(--muted);margin-bottom:0.75rem;">¿POR QUÉ DEJARON DE COMPRAR LOS BANCOS?</div>
+      <div class="timeline" style="gap:0;">
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;padding-bottom:0.75rem;border-bottom:1px solid var(--border);margin-bottom:0.75rem;">
+          <div style="width:20px;height:20px;border-radius:50%;background:rgba(255,230,109,0.2);border:1px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;">A</div>
+          <div style="font-size:0.78rem;color:var(--muted2);line-height:1.5;"><strong style="color:var(--yellow);">Tipos al alza.</strong> Préstamos al 4% no tienen salida cuando el mercado ofrece 7%. Los bancos exigían descuentos que Carvana no podía asumir.</div>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;padding-bottom:0.75rem;border-bottom:1px solid var(--border);margin-bottom:0.75rem;">
+          <div style="width:20px;height:20px;border-radius:50%;background:rgba(255,71,87,0.2);border:1px solid var(--red);display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;">B</div>
+          <div style="font-size:0.78rem;color:var(--muted2);line-height:1.5;"><strong style="color:var(--red);">Riesgo reputacional.</strong> "¿Quién gestiona estos préstamos si Carvana quiebra?" Los compradores institucionales huyeron.</div>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div style="width:20px;height:20px;border-radius:50%;background:rgba(204,93,232,0.2);border:1px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;">C</div>
+          <div style="font-size:0.78rem;color:var(--muted2);line-height:1.5;"><strong style="color:var(--purple);">Mercado cerrado.</strong> El mercado global de titulización de activos se contrajo en 2022. Carvana era uno de los más expuestos.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ch-nav-row">
+    <button class="ch-nav-btn" onclick="goTo(1)">← El Modelo</button>
+    <div style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:0.1em;">CAPÍTULO 2 DE 5</div>
+    <button class="ch-nav-btn primary" onclick="goTo(3)">Siguiente: La Crisis →</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CAPÍTULO 3 — LA CRISIS
+═══════════════════════════════════════ -->
+<div class="chapter" id="ch3">
+<div class="ch-inner">
+  <div class="ch-eyebrow">Capítulo 3 de 5</div>
+  <h2 class="ch-title">LA <span>CRISIS</span></h2>
+  <p class="ch-subtitle">Cómo una empresa admirada pasó de valer 40.000M$ a estar al borde del colapso en 16 meses. No fue un solo error — fue una tormenta perfecta.</p>
+
+  <div class="callout callout-warn" style="margin-bottom:2rem;">
+    <strong>El contexto importa.</strong> Carvana no cayó por incompetencia. Cayó porque un modelo que funcionaba perfectamente en un entorno de tipos bajos y mercados abiertos quedó completamente expuesto cuando ese entorno cambió de forma drástica y simultánea.
+  </div>
+
+  <!-- TIMELINE CRISIS -->
+  <div class="section-label">Cronología — Cómo se encadenaron los golpes</div>
+  <div class="timeline" style="border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--surface);padding:1.5rem 1rem;">
+
+    <div class="tl-item">
+      <div class="tl-date">2020–21</div>
+      <div class="tl-spine"><div class="tl-dot" style="background:var(--green);"></div><div class="tl-line"></div></div>
+      <div class="tl-body">
+        <div class="tl-title" style="color:var(--green);">EL BOOM — TODO VA BIEN</div>
+        <div class="tl-text">COVID dispara la demanda de coches usados. La escasez de nuevos eleva precios. Carvana crece un 129% en 2021. La acción llega a 360$. El mercado premia el crecimiento. Carvana apuesta fuerte: triplica su deuda en un año.</div>
+        <div class="tl-impact" style="background:rgba(46,213,115,0.08);border-color:var(--green);color:var(--green);">Ingresos 2021: +12.814M · Acción: 360$ · Deuda: 5.774M</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">Mar 2022</div>
+      <div class="tl-spine"><div class="tl-dot" style="background:var(--yellow);"></div><div class="tl-line"></div></div>
+      <div class="tl-body">
+        <div class="tl-title" style="color:var(--yellow);">PRIMER GOLPE — LA FED SUBE TIPOS</div>
+        <div class="tl-text">La Reserva Federal sube tipos por primera vez desde 2018. Señal clara: el dinero barato se acaba. Los tipos pasarán del 0% al 4,5% en menos de un año. Para Carvana, esto tiene dos efectos directos: los clientes pagan más por financiarse (menos ventas) y los bancos dejan de querer comprar préstamos al 4% cuando el mercado ofrece más.</div>
+        <div class="tl-impact" style="background:rgba(255,230,109,0.08);border-color:var(--yellow);color:var(--yellow);">Impacto: demanda cae · préstamos dejan de venderse · coste deuda sube</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">Q2 2022</div>
+      <div class="tl-spine"><div class="tl-dot" style="background:var(--orange);"></div><div class="tl-line"></div></div>
+      <div class="tl-body">
+        <div class="tl-title" style="color:var(--accent);">SEGUNDO GOLPE — PRECIOS DE USADOS CAEN</div>
+        <div class="tl-text">Las cadenas de suministro globales se normalizan. Los fabricantes vuelven a producir con normalidad. De repente hay coches nuevos disponibles. La demanda de usados cae y sus precios también. El inventario que Carvana compró a precios máximos de 2021 (3.149M$) ahora vale mucho menos.</div>
+        <div class="tl-impact" style="background:rgba(255,107,53,0.08);border-color:var(--accent);color:var(--accent);">Margen bruto: 15% → 9,2% · Pérdida de margen: −676M vs 2021</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">Q3 2022</div>
+      <div class="tl-spine"><div class="tl-dot" style="background:var(--red);"></div><div class="tl-line"></div></div>
+      <div class="tl-body">
+        <div class="tl-title" style="color:var(--red);">TERCER GOLPE — COLAPSO DE LA TITULIZACIÓN</div>
+        <div class="tl-text">Los bancos e inversores dejan de comprar las carteras de préstamos de Carvana. Combinación letal: tipos altos + imagen deteriorada de Carvana. Los préstamos se acumulan en el balance de Carvana, bloqueando miles de millones en caja que deberían estar circulando.</div>
+        <div class="tl-impact" style="background:rgba(255,71,87,0.08);border-color:var(--red);color:var(--red);">FCO préstamos: +291M (2021) → −727M (2022) = diferencia de −1.018M</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">Q3 2022</div>
+      <div class="tl-spine"><div class="tl-dot" style="background:var(--red);"></div><div class="tl-line"></div></div>
+      <div class="tl-body">
+        <div class="tl-title" style="color:var(--red);">CUARTO GOLPE — LA COMPRA DE ADESA</div>
+        <div class="tl-text">En plena crisis de liquidez, Carvana cierra la adquisición de ADESA, una plataforma de subastas de coches, por aproximadamente 2.200M$. La operación se había comprometido antes de que la crisis se hiciera evidente. El resultado: consumen la mayor parte de la caja disponible en el peor momento posible.</div>
+        <div class="tl-impact" style="background:rgba(255,71,87,0.08);border-color:var(--red);color:var(--red);">FCL real: −1.836M vs −900M presupuestado · ADESA consume ~2.071M</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">Q4 2022</div>
+      <div class="tl-spine"><div class="tl-dot" style="background:var(--red);"></div><div class="tl-line"></div></div>
+      <div class="tl-body">
+        <div class="tl-title" style="color:var(--red);">ESPIRAL DE DESCONFIANZA</div>
+        <div class="tl-text">Los mercados reaccionan con pánico. La acción se desploma un 98%. Los acreedores se ponen nerviosos. Los empleados empiezan a buscar otras opciones. Los clientes dudan de si sus garantías serán respetadas. La prensa habla abiertamente de quiebra. Cada noticia negativa alimenta la siguiente.</div>
+        <div class="tl-impact" style="background:rgba(255,71,87,0.08);border-color:var(--red);color:var(--red);">Acción: 360$ → 4$ (−98%) · Patrimonio neto: −1.053M (insolvencia técnica)</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">19 Dic 2022</div>
+      <div class="tl-spine"><div class="tl-dot" style="background:var(--accent);box-shadow:0 0 10px var(--accent);"></div></div>
+      <div class="tl-body" style="border-left-color:var(--accent);">
+        <div class="tl-title" style="color:var(--accent);">LA NOCHE DE LA DECISIÓN</div>
+        <div class="tl-text">Reunión urgente del Consejo de Administración. Ernest García III presenta la situación sin filtros: deuda 8.820M$, caja 755M$, FCO −1.324M$, patrimonio negativo. Tres opciones sobre la mesa. El tiempo se acaba. ¿Qué harías tú?</div>
+        <div class="tl-impact" style="background:rgba(255,107,53,0.1);border-color:var(--accent);color:var(--accent);">Caja disponible: 755M · Burn rate estimado: −3,6M$/día · Semanas de margen</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CUADRO RESUMEN FACTORES -->
+  <div class="section-label" style="margin-top:2.5rem;">Factores externos vs internos</div>
+  <div class="grid-2">
+    <div class="card" style="border-top:2px solid var(--blue);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:0.1em;color:var(--blue);margin-bottom:1rem;">FACTORES EXTERNOS — Lo que no controlaba</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div class="tag tag-yellow" style="flex-shrink:0;">Fed</div>
+          <div style="font-size:0.8rem;color:var(--muted2);line-height:1.5;">Subida de tipos del 0% al 4,5% en tiempo récord. Destruyó el mercado de titulización y encareció la deuda.</div>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div class="tag tag-yellow" style="flex-shrink:0;">Mercado</div>
+          <div style="font-size:0.8rem;color:var(--muted2);line-height:1.5;">Normalización post-COVID de la oferta de coches nuevos, que redujo la demanda y los precios de usados.</div>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div class="tag tag-yellow" style="flex-shrink:0;">Capital</div>
+          <div style="font-size:0.8rem;color:var(--muted2);line-height:1.5;">Cierre del mercado de ABS (titulización de activos) a nivel global. No fue solo Carvana — todos sufrieron.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="border-top:2px solid var(--red);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:0.1em;color:var(--red);margin-bottom:1rem;">FACTORES INTERNOS — Lo que sí controlaba</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div class="tag tag-red" style="flex-shrink:0;">Deuda</div>
+          <div style="font-size:0.8rem;color:var(--muted2);line-height:1.5;">Crecimiento de deuda al 77% CAGR. Apostaron demasiado fuerte en el pico del ciclo.</div>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div class="tag tag-red" style="flex-shrink:0;">Inventario</div>
+          <div style="font-size:0.8rem;color:var(--muted2);line-height:1.5;">Acumularon 3.149M en inventario a precios máximos. Sin diversificación de precios de compra.</div>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div class="tag tag-red" style="flex-shrink:0;">ADESA</div>
+          <div style="font-size:0.8rem;color:var(--muted2);line-height:1.5;">Compraron una empresa por 2.200M en el peor momento. Una apuesta de crecimiento cuando lo urgente era sobrevivir.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ch-nav-row">
+    <button class="ch-nav-btn" onclick="goTo(2)">← Los Flujos</button>
+    <div style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:0.1em;">CAPÍTULO 3 DE 5</div>
+    <button class="ch-nav-btn primary" onclick="goTo(4)">Siguiente: La Decisión →</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CAPÍTULO 4 — LA DECISIÓN (SIMULADOR)
+═══════════════════════════════════════ -->
+<div class="chapter" id="ch4">
+<div class="ch-inner">
+  <div class="ch-eyebrow">Capítulo 4 de 5</div>
+  <h2 class="ch-title">LA <span>DECISIÓN</span></h2>
+  <p class="ch-subtitle">Es el 19 de diciembre de 2022. Eres Ernest García III. Tienes tres opciones. Cada una tiene consecuencias irreversibles. ¿Cuál eliges?</p>
+
+  <div class="callout callout-danger" style="margin-bottom:2rem;">
+    <strong>Situación actual:</strong> Caja disponible: 755M$ · Deuda: 8.820M$ · Burn rate: ~3,6M$/día · Patrimonio neto: −1.053M$ (negativo) · Empleados en riesgo: miles · Tiempo estimado sin financiación adicional: pocas semanas.
+  </div>
+
+  <!-- SELECTOR DE OPCIÓN -->
+  <div class="section-label">Elige tu estrategia</div>
+  <div class="sim-options">
+    <div class="sim-opt" id="opt-A" onclick="selectOption('A')">
+      <div class="sim-selected-badge">SELECCIONADA</div>
+      <div class="sim-opt-icon">🔒</div>
+      <div class="sim-opt-title">OPCIÓN A — CERRAR</div>
+      <div class="sim-opt-desc">Detener operaciones ordenadamente. Liquidar activos. Pagar a acreedores con lo que se recupere. Minimizar pérdidas futuras.</div>
+      <div class="sim-opt-risk"><span class="tag tag-red">Riesgo bajo (ya es pérdida segura)</span></div>
+    </div>
+    <div class="sim-opt" id="opt-B" onclick="selectOption('B')">
+      <div class="sim-selected-badge">SELECCIONADA</div>
+      <div class="sim-opt-icon">✂️</div>
+      <div class="sim-opt-title">OPCIÓN B — REESTRUCTURAR</div>
+      <div class="sim-opt-desc">Negociar con acreedores para reducir y alargar la deuda. Cerrar centros no rentables. Reducir plantilla. Enfocarse en rentabilidad.</div>
+      <div class="sim-opt-risk"><span class="tag tag-yellow">Riesgo medio (requiere cooperación)</span></div>
+    </div>
+    <div class="sim-opt" id="opt-C" onclick="selectOption('C')">
+      <div class="sim-selected-badge">SELECCIONADA</div>
+      <div class="sim-opt-icon">🤝</div>
+      <div class="sim-opt-title">OPCIÓN C — SOCIO ESTRATÉGICO</div>
+      <div class="sim-opt-desc">Buscar un inversor o socio que inyecte capital fresco, restaure la confianza y permita financiar la reestructuración.</div>
+      <div class="sim-opt-risk"><span class="tag tag-blue">Riesgo alto (depende del mercado)</span></div>
+    </div>
+  </div>
+
+  <!-- RESULTADO DEL SIMULADOR -->
+  <div id="sim-result-container" style="display:none;">
+    <div class="section-label">Consecuencias de tu decisión</div>
+    <div class="sim-result" id="sim-result-box">
+      <div class="sim-result-header" id="sim-result-header">
+        <div class="sim-opt-icon" id="sim-result-icon"></div>
+        <div>
+          <div class="sim-result-title" id="sim-result-title"></div>
+          <div id="sim-result-subtitle" style="font-size:0.8rem;color:var(--muted2);margin-top:3px;"></div>
+        </div>
+        <div id="sim-result-verdict" style="margin-left:auto;"></div>
+      </div>
+      <div class="sim-result-body">
+
+        <!-- IMPACTO POR DIMENSIÓN -->
+        <div style="margin-bottom:1.5rem;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-bottom:1rem;">Impacto por dimensión</div>
+          <div id="impact-rows"></div>
+        </div>
+
+        <!-- STAKEHOLDERS -->
+        <div style="margin-bottom:1.5rem;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-bottom:0.75rem;">¿Quién gana y quién pierde?</div>
+          <div class="stakeholder-grid" id="stakeholder-grid"></div>
+        </div>
+
+        <!-- ANÁLISIS NARRATIVO -->
+        <div id="sim-narrative" class="callout"></div>
+
+        <!-- PROBLEMAS CRÍTICOS -->
+        <div id="sim-problems" style="margin-top:1.5rem;"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARATIVA ENTRE OPCIONES -->
+  <div id="sim-compare" style="display:none;margin-top:2rem;">
+    <div class="section-label">Compara las tres opciones</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;">
+      <div style="display:grid;grid-template-columns:140px repeat(3,1fr);gap:1px;background:var(--border);">
+        <div style="background:var(--surface2);padding:0.7rem 1rem;"></div>
+        <div style="background:var(--surface2);padding:0.7rem 1rem;font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:0.1em;color:var(--muted);text-align:center;">A — CERRAR</div>
+        <div style="background:var(--surface2);padding:0.7rem 1rem;font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:0.1em;color:var(--muted);text-align:center;">B — REESTRUCTURAR</div>
+        <div style="background:var(--surface2);padding:0.7rem 1rem;font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:0.1em;color:var(--muted);text-align:center;">C — SOCIO</div>
+      </div>
+      <div id="compare-table"></div>
+    </div>
+  </div>
+
+  <!-- RECOMENDACIÓN -->
+  <div id="sim-recommendation" style="display:none;margin-top:2rem;">
+    <div class="section-label">La recomendación del caso</div>
+    <div class="callout callout-success">
+      <strong>B + C combinadas: Reestructuración + Socio Estratégico.</strong> Ninguna opción por separado es suficiente. La B sola no tiene financiación para ejecutarse (847M en costes con solo 755M en caja). La C sola no resuelve el problema estructural de deuda. Juntas sí: el socio aporta el capital para financiar la reestructuración, y la reestructuración reduce la deuda hasta hacerla sostenible. Es la única vía que preserva el moat, protege el empleo y da a los acreedores la mejor recuperación posible.
+    </div>
+  </div>
+
+  <div class="ch-nav-row">
+    <button class="ch-nav-btn" onclick="goTo(3)">← La Crisis</button>
+    <div style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:0.1em;">CAPÍTULO 4 DE 5</div>
+    <button class="ch-nav-btn primary" onclick="goTo(5)">Siguiente: El Desenlace →</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CAPÍTULO 5 — EL DESENLACE
+═══════════════════════════════════════ -->
+<div class="chapter" id="ch5">
+<div class="ch-inner">
+  <div class="ch-eyebrow">Capítulo 5 de 5</div>
+  <h2 class="ch-title">EL <span>DESENLACE</span></h2>
+  <p class="ch-subtitle">¿Qué decidió realmente Carvana? ¿Funcionó? ¿Qué podemos aprender de este caso?</p>
+
+  <div class="callout callout-warn" style="margin-bottom:2rem;">
+    <strong>Spoiler alert.</strong> Si todavía no has tomado tu decisión en el capítulo anterior, te recomendamos volver y hacerlo antes de leer el desenlace real. El aprendizaje es mucho mayor cuando primero te comprometes con una opción.
+  </div>
+
+  <!-- LO QUE PASÓ -->
+  <div class="section-label">Lo que pasó realmente — 2023 y 2024</div>
+
+  <div class="reveal-card open" style="margin-bottom:1rem;">
+    <div class="reveal-header" onclick="toggleReveal(this.parentElement)">
+      <div class="reveal-title">📋 Diciembre 2022 — La decisión del Consejo</div>
+      <div class="reveal-toggle">▼</div>
+    </div>
+    <div class="reveal-body">
+      <div class="reveal-inner">
+        <p style="font-size:0.85rem;color:var(--muted2);line-height:1.7;margin-bottom:1rem;">El Consejo decidió no cerrar. Ernest García III apostó por combinar las opciones B y C: iniciar negociaciones con los principales acreedores (tenedores de bonos) para reestructurar la deuda, mientras buscaba inversores dispuestos a entrar en la empresa en condiciones muy favorables para ellos.</p>
+        <p style="font-size:0.85rem;color:var(--muted2);line-height:1.7;">Fue una decisión valiente pero sin garantías. En diciembre de 2022 nadie sabía si funcionaría.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal-card" style="margin-bottom:1rem;">
+    <div class="reveal-header" onclick="toggleReveal(this.parentElement)">
+      <div class="reveal-title">🔄 2023 — La reestructuración de deuda</div>
+      <div class="reveal-toggle">▼</div>
+    </div>
+    <div class="reveal-body">
+      <div class="reveal-inner">
+        <p style="font-size:0.85rem;color:var(--muted2);line-height:1.7;margin-bottom:1rem;">En 2023 Carvana negoció con sus principales acreedores un acuerdo histórico: reducción de ~1.200M$ en deuda y extensión de vencimientos, dando a la empresa el oxígeno que necesitaba. Los acreedores aceptaron porque una quiebra desordenada les habría dado menos.</p>
+        <div class="grid-3 gap-sm" style="margin-top:1rem;">
+          <div class="stat-card">
+            <div class="stat-label">Deuda reducida</div>
+            <div class="stat-value" style="color:var(--green);">~1.200M</div>
+            <div class="stat-note">Mediante quitas y extensiones de plazo acordadas con bonistas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Centros cerrados</div>
+            <div class="stat-value" style="color:var(--yellow);">~12</div>
+            <div class="stat-note">Centros de reacondicionamiento menos eficientes eliminados</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Reducción plantilla</div>
+            <div class="stat-value" style="color:var(--accent);">~8%</div>
+            <div class="stat-note">Ajuste doloroso pero necesario para reducir el burn rate</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal-card" style="margin-bottom:1rem;">
+    <div class="reveal-header" onclick="toggleReveal(this.parentElement)">
+      <div class="reveal-title">📈 2024 — El gran retorno</div>
+      <div class="reveal-toggle">▼</div>
+    </div>
+    <div class="reveal-body">
+      <div class="reveal-inner">
+        <p style="font-size:0.85rem;color:var(--muted2);line-height:1.7;margin-bottom:1rem;">Lo que muchos analistas no esperaban: Carvana no solo sobrevivió, sino que se convirtió en uno de los grandes turnarounds corporativos de los últimos años. Con menos deuda, operaciones más eficientes y márgenes recuperados, la empresa volvió a la rentabilidad.</p>
+        <div class="grid-4 gap-sm" style="margin-top:1rem;">
+          <div class="stat-card">
+            <div class="stat-label">Resultado neto 2024</div>
+            <div class="stat-value" style="color:var(--green);font-size:1.6rem;">POSITIVO</div>
+            <div class="stat-note">Primer año con beneficios reales en la historia de Carvana</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Acción en 2024</div>
+            <div class="stat-value" style="color:var(--green);font-size:1.6rem;">+400%</div>
+            <div class="stat-note">Desde mínimos de 2022, una de las mayores recuperaciones del mercado</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Margen bruto 2024</div>
+            <div class="stat-value" style="color:var(--green);font-size:1.6rem;">~18%</div>
+            <div class="stat-note">Superando incluso los niveles pre-crisis gracias a mayor disciplina</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Modelo probado</div>
+            <div class="stat-value" style="color:var(--teal);font-size:1.6rem;">✓</div>
+            <div class="stat-note">Demostró que el modelo digital de coches usados sí puede ser rentable</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LECCIONES -->
+  <div class="section-label" style="margin-top:2.5rem;">Lecciones para llevarse del caso</div>
+  <div class="grid-2" style="gap:1rem;">
+    <div class="card card-blue">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem;">📐</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.95rem;letter-spacing:0.1em;margin-bottom:0.5rem;">LECCIÓN 1 — Estructura financiera</div>
+      <p style="font-size:0.8rem;color:var(--muted2);line-height:1.6;">Un modelo de negocio brillante puede destruirse si la estructura financiera es frágil. Carvana tenía el negocio correcto con el balance equivocado. Crecer con deuda excesiva en un entorno de tipos bajos es una apuesta que solo funciona si los tipos no suben.</p>
+    </div>
+    <div class="card card-teal">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem;">⚡</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.95rem;letter-spacing:0.1em;margin-bottom:0.5rem;">LECCIÓN 2 — Dependencias ocultas</div>
+      <p style="font-size:0.8rem;color:var(--muted2);line-height:1.6;">El modelo de Carvana tenía una dependencia crítica invisible en tiempos buenos: la venta de préstamos. Ningún modelo de negocio debe depender de una sola fuente de liquidez que puede cortarse de golpe. Siempre hay que tener un plan B.</p>
+    </div>
+    <div class="card card-yellow">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem;">🌊</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.95rem;letter-spacing:0.1em;margin-bottom:0.5rem;">LECCIÓN 3 — Ciclos económicos</div>
+      <p style="font-size:0.8rem;color:var(--muted2);line-height:1.6;">Las empresas que crecen explosivamente en el pico del ciclo asumen implícitamente que ese entorno es permanente. No lo es. La gestión conservadora en los buenos tiempos es lo que permite sobrevivir en los malos.</p>
+    </div>
+    <div class="card card-green">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem;">🏰</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:0.95rem;letter-spacing:0.1em;margin-bottom:0.5rem;">LECCIÓN 4 — El valor del moat</div>
+      <p style="font-size:0.8rem;color:var(--muted2);line-height:1.6;">Carvana sobrevivió porque tenía activos reales que valían más vivos que muertos: tecnología, logística, marca y datos. Cuando hay moat genuino, vale la pena pelear. La reestructuración solo tiene sentido si el negocio subyacente es bueno.</p>
+    </div>
+  </div>
+
+  <!-- PREGUNTA FINAL -->
+  <div style="margin-top:2.5rem;background:linear-gradient(135deg,rgba(255,107,53,0.08),rgba(78,205,196,0.05));border:1px solid var(--border);border-radius:6px;padding:2rem;text-align:center;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:0.08em;margin-bottom:1rem;">¿Y TÚ QUÉ HABRÍAS HECHO?</div>
+    <p style="font-size:0.9rem;color:var(--muted2);line-height:1.7;max-width:600px;margin:0 auto 1.5rem;">Ahora que conoces el desenlace, vuelve al capítulo 4 y reflexiona: ¿tomaste la decisión correcta? ¿Por qué razones? ¿Qué información te habría hecho decidir diferente?</p>
+    <button class="hero-cta" onclick="goTo(4)">Volver a la Decisión ↩</button>
+  </div>
+
+  <div class="ch-nav-row">
+    <button class="ch-nav-btn" onclick="goTo(4)">← La Decisión</button>
+    <div style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:0.1em;">CAPÍTULO 5 DE 5 — FIN</div>
+    <button class="ch-nav-btn" onclick="goTo(0)">Volver al inicio ↺</button>
+  </div>
+</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════ -->
+<script>
+// ── NAVIGATION ──
+function goTo(n) {
+  document.querySelectorAll('.chapter').forEach((c,i)=>{
+    c.classList.toggle('active', i===n);
+  });
+  document.querySelectorAll('.nav-ch').forEach((b,i)=>{
+    b.classList.toggle('active', i===n);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===2) buildFlowCharts();
+}
+
+// ── LOAN DIAGRAM ──
+function showLoan2021(){
+  const el = document.getElementById('loanExplainer');
+  el.style.display='block';
+  el.className='callout callout-success';
+  el.innerHTML='<strong>✓ 2021 — Funcionamiento normal:</strong> Carvana origina el préstamo → lo vende al banco por ~16.500$ → recupera la caja al instante → puede comprar más coches → ciclo continúa. Impacto en FCO: <span style="color:var(--green);font-family:\'DM Mono\',monospace;">+291M$</span> en el año.';
+  document.getElementById('loanArrow').textContent='→';
+  document.getElementById('loanArrow').style.color='var(--green)';
+  document.getElementById('loanArrowLabel').textContent='Vende cartera\n16.500$ (hoy)';
+  document.getElementById('loanArrowLabel').style.color='var(--green)';
+  document.getElementById('bankActor').style.opacity='1';
+}
+function showLoan2022(){
+  const el = document.getElementById('loanExplainer');
+  el.style.display='block';
+  el.className='callout callout-danger';
+  el.innerHTML='<strong>✗ 2022 — Mecanismo roto:</strong> Carvana origina el préstamo → <strong>ningún banco quiere comprarlo</strong> (tipos altos + riesgo reputacional) → el préstamo se queda bloqueado en el balance → no hay caja para comprar más coches → el ciclo se detiene. Impacto en FCO: <span style="color:var(--red);font-family:\'DM Mono\',monospace;">−727M$</span> en el año. Diferencia vs 2021: <span style="color:var(--red);font-family:\'DM Mono\',monospace;">−1.018M$</span>.';
+  document.getElementById('loanArrow').textContent='✗';
+  document.getElementById('loanArrow').style.color='var(--red)';
+  document.getElementById('loanArrowLabel').textContent='Banco RECHAZA\ncomprar';
+  document.getElementById('loanArrowLabel').style.color='var(--red)';
+  document.getElementById('bankActor').style.opacity='0.35';
+}
+
+// ── MINI BAR CHARTS (ch2) ──
+function buildMiniBar(containerId, data, color){
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  const maxA = Math.max(...data.map(d=>Math.abs(d.v)));
+  data.forEach(d=>{
+    const row = document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:5px;';
+    const lbl = document.createElement('div');
+    lbl.style.cssText='width:32px;flex-shrink:0;font-family:\'DM Mono\',monospace;font-size:0.6rem;color:var(--muted);';
+    lbl.textContent=d.y;
+    const track = document.createElement('div');
+    track.style.cssText='flex:1;height:18px;background:var(--surface2);border-radius:3px;overflow:hidden;';
+    const fill = document.createElement('div');
+    const pct = Math.max((Math.abs(d.v)/maxA)*100,3);
+    const c = d.v>=0 ? 'var(--green)' : color;
+    fill.style.cssText=`height:100%;width:${pct}%;background:${c};border-radius:3px;display:flex;align-items:center;padding-left:6px;font-family:'DM Mono',monospace;font-size:0.58rem;color:#fff;white-space:nowrap;transition:width 0.6s;`;
+    fill.textContent=(d.v>0?'+':'')+d.v+'M';
+    track.appendChild(fill);
+    row.appendChild(lbl); row.appendChild(track);
+    el.appendChild(row);
+  });
+}
+
+function buildFlowCharts(){
+  if(document.getElementById('fcoChart').children.length>0) return;
+  buildMiniBar('fcoChart',[{y:'2019',v:-757},{y:'2020',v:-608},{y:'2021',v:-2594},{y:'2022',v:-1324}],'var(--blue)');
+  buildMiniBar('fclChart',[{y:'2019',v:-988},{y:'2020',v:-968},{y:'2021',v:-3151},{y:'2022',v:-1836}],'var(--accent)');
+  buildMiniBar('finChart',[{y:'2019',v:1015},{y:'2020',v:1165},{y:'2021',v:3528},{y:'2022',v:3907}],'var(--teal)');
+  buildFlowTable();
+}
+
+function buildFlowTable(){
+  const el = document.getElementById('flowTable');
+  if(!el || el.children.length>0) return;
+  const rows=[
+    {label:'Beneficio Neto',vals:[-115,-171,-135,-1587],section:'FGO'},
+    {label:'+ Deprec. y Amortiz.',vals:[41,74,105,261],section:null},
+    {label:'+ Otros ajustes',vals:[-391,-279,-482,-1391],section:null},
+    {label:'TOTAL FGO',vals:[-465,-376,-512,-2717],total:true,section:null},
+    {label:'+ Cambio Cap. Circulante',vals:[-292,-232,-2082,1393],section:'FCO'},
+    {label:'FLUJO CAJA OPERATIVO',vals:[-757,-608,-2594,-1324],total:true,section:null},
+    {label:'− CAPEX',vals:[-231,-360,-557,-512],section:'FCL'},
+    {label:'FREE CASH FLOW',vals:[-988,-968,-3151,-1836],total:true,section:null},
+    {label:'+ Deuda neta',vals:[733,153,3590,2751],section:'Financiación'},
+    {label:'+ Emisión acciones',vals:[282,1012,-62,1148],section:null},
+  ];
+  const years=['2019','2020','2021','2022'];
+
+  // header
+  const hdr = document.createElement('div');
+  hdr.style.cssText='display:grid;grid-template-columns:180px repeat(4,1fr);gap:1px;background:var(--border);';
+  ['',...years].forEach((y,i)=>{
+    const c=document.createElement('div');
+    c.style.cssText=`background:var(--surface2);padding:0.5rem 0.8rem;font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:0.12em;color:${i===4?'var(--red)':'var(--muted)'};text-align:${i>0?'right':'left'};`;
+    c.textContent=y||'';
+    hdr.appendChild(c);
+  });
+  el.appendChild(hdr);
+
+  let lastSection='';
+  rows.forEach(r=>{
+    if(r.section && r.section!==lastSection){
+      lastSection=r.section;
+      const sep=document.createElement('div');
+      sep.style.cssText='display:grid;grid-template-columns:180px 1fr;background:var(--bg);border-top:1px solid var(--border);margin-top:1px;';
+      const sl=document.createElement('div');
+      sl.style.cssText='padding:0.35rem 0.8rem;font-family:\'Bebas Neue\',sans-serif;font-size:0.75rem;letter-spacing:0.18em;color:var(--accent);';
+      sl.textContent='— '+r.section;
+      sep.appendChild(sl);
+      sep.appendChild(document.createElement('div'));
+      el.appendChild(sep);
+    }
+    const row=document.createElement('div');
+    row.style.cssText=`display:grid;grid-template-columns:180px repeat(4,1fr);gap:1px;background:var(--border);margin-top:1px;${r.total?'':''}`;
+    const lbl=document.createElement('div');
+    lbl.style.cssText=`background:${r.total?'var(--surface2)':'var(--surface)'};padding:0.6rem 0.8rem;font-size:${r.total?'0.75rem':'0.72rem'};color:${r.total?'var(--text)':'var(--muted2)'};font-weight:${r.total?600:400};`;
+    lbl.textContent=r.label;
+    row.appendChild(lbl);
+    r.vals.forEach((v,i)=>{
+      const cell=document.createElement('div');
+      const isCrisis=i===3;
+      const isNeg=v<0;
+      cell.style.cssText=`background:${r.total?'var(--surface2)':'var(--surface)'};padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.7rem;text-align:right;color:${isNeg?(isCrisis?'var(--red)':'var(--muted2)'):'var(--green)'};font-weight:${r.total?600:400};`;
+      cell.textContent=(v>0?'+':'')+v.toLocaleString()+'M';
+      row.appendChild(cell);
+    });
+    el.appendChild(row);
+  });
+}
+
+// ── DECISION SIMULATOR ──
+const decisions = {
+  A:{
+    icon:'🔒',title:'OPCIÓN A — CIERRE ORDENADO',
+    subtitle:'Minimizar pérdidas adicionales. Liquidar activos para pagar deuda.',
+    verdict:'<span class="tag tag-red">Pérdida segura</span>',
+    headerBg:'rgba(255,71,87,0.06)',
+    impacts:[
+      {label:'Empleados',val:0,color:'var(--red)',note:'100% de empleos eliminados'},
+      {label:'Acreedores',val:55,color:'var(--yellow)',note:'Recuperan ~55-60 céntimos por euro'},
+      {label:'Accionistas',val:0,color:'var(--red)',note:'Pierden todo (acciones a 0)'},
+      {label:'Clientes',val:30,color:'var(--red)',note:'Garantías en riesgo, mal servicio de cierre'},
+      {label:'Tecnología/Moat',val:0,color:'var(--red)',note:'Destruido o vendido a precio de saldo'},
+    ],
+    stakeholders:[
+      {icon:'👷',name:'Empleados',impact:'Miles de despidos inmediatos. Sin posibilidad de reubicación interna.',color:'var(--red)'},
+      {icon:'🏦',name:'Acreedores',impact:'Recuperan algo, pero no el 100%. Prefieren una reestructuración negociada.',color:'var(--yellow)'},
+      {icon:'📈',name:'Accionistas',impact:'Pierden el 100% de su inversión. La acción ya había caído 98%.',color:'var(--red)'},
+      {icon:'🚗',name:'Clientes',impact:'Garantías sin respaldo. Proceso de cierre confuso y dañino para la confianza.',color:'var(--red)'},
+    ],
+    narrative:'callout-danger',
+    narrativeText:'<strong>El problema fatal del cierre:</strong> Los activos de Carvana (8.698M$) no cubren las deudas (9.751M$). En una liquidación, los acreedores no recuperarían el 100% y los accionistas perderían todo. Además, el moat tecnológico — construido durante 10 años con miles de millones — se destruiría o se vendería por una fracción de su valor. <strong>Es la única opción que destruye valor de forma irreversible.</strong>',
+    problems:[
+      {title:'⚠ Problema clave',text:'En una liquidación, el valor de los activos no cubre el total de las deudas. Los bancos que financiaron el inventario tienen preferencia, lo que deja a los bonistas con menos de lo esperado.'},
+      {title:'⚠ El moat se destruye',text:'Alguien comprará la tecnología y la red logística por céntimos de dólar. El próximo competidor tendrá el moat de Carvana sin sus deudas. Un regalo involuntario.'},
+    ]
+  },
+  B:{
+    icon:'✂️',title:'OPCIÓN B — REESTRUCTURACIÓN',
+    subtitle:'Negociar con acreedores, reducir operaciones, enfocarse en rentabilidad.',
+    verdict:'<span class="tag tag-yellow">Necesaria pero insuficiente sola</span>',
+    headerBg:'rgba(255,230,109,0.05)',
+    impacts:[
+      {label:'Empleados',val:70,color:'var(--yellow)',note:'~20-30% de reducción de plantilla'},
+      {label:'Acreedores',val:75,color:'var(--teal)',note:'Mejor recuperación que en liquidación'},
+      {label:'Accionistas',val:25,color:'var(--red)',note:'Dilución masiva, pero algo podría quedar'},
+      {label:'Clientes',val:80,color:'var(--green)',note:'Garantías se mantienen, servicio continúa'},
+      {label:'Tecnología/Moat',val:85,color:'var(--green)',note:'Se preserva el núcleo tecnológico'},
+    ],
+    stakeholders:[
+      {icon:'👷',name:'Empleados',impact:'Dolorosos despidos (~20-30%), pero el núcleo de la empresa se preserva. Mejor que el cierre total.',color:'var(--yellow)'},
+      {icon:'🏦',name:'Acreedores',impact:'Aceptan quitas y extensiones. Recuperan más que en liquidación pero menos de lo pactado originalmente.',color:'var(--teal)'},
+      {icon:'📈',name:'Accionistas',impact:'Dilución importante. Pueden conservar algo de valor si la reestructuración funciona.',color:'var(--yellow)'},
+      {icon:'🚗',name:'Clientes',impact:'La empresa sigue operando. Garantías y servicio post-venta se mantienen.',color:'var(--green)'},
+    ],
+    narrative:'callout-warn',
+    narrativeText:'<strong>El problema de la B sola: no tiene dinero para ejecutarse.</strong> La reestructuración cuesta aproximadamente 847M$ (asesores legales, indemnizaciones, costes de cierre de centros, litigios). Carvana solo tiene 755M$ en caja. Es como querer pagar la factura de la reparación pero no tener suficiente en el banco para cubrir el coste de la reparación misma.',
+    problems:[
+      {title:'⚠ El problema del huevo y la gallina',text:'Para reestructurar necesitas dinero. Para conseguir dinero necesitas mostrar que puedes reestructurarte. Ningún acreedor coopera si percibe que la empresa igualmente va a quebrar.'},
+      {title:'⚠ La deuda sigue siendo enorme',text:'Incluso reestructurada, 8.820M en deuda con EBITDA negativo sigue siendo insostenible a largo plazo. La B sola no resuelve el problema estructural.'},
+    ]
+  },
+  C:{
+    icon:'🤝',title:'OPCIÓN C — SOCIO ESTRATÉGICO',
+    subtitle:'Capital fresco, restaurar confianza, financiar la reestructuración.',
+    verdict:'<span class="tag tag-blue">Necesaria pero insuficiente sola</span>',
+    headerBg:'rgba(116,143,252,0.05)',
+    impacts:[
+      {label:'Empleados',val:85,color:'var(--green)',note:'Capital fresco protege el empleo a corto plazo'},
+      {label:'Acreedores',val:80,color:'var(--teal)',note:'Señal de confianza mejora su posición'},
+      {label:'Accionistas',val:30,color:'var(--red)',note:'Dilución masiva pero empresa sobrevive'},
+      {label:'Clientes',val:90,color:'var(--green)',note:'Continuidad del servicio asegurada'},
+      {label:'Tecnología/Moat',val:90,color:'var(--green)',note:'El moat se preserva y puede crecer'},
+    ],
+    stakeholders:[
+      {icon:'👷',name:'Empleados',impact:'El capital nuevo da tiempo para ajustes ordenados. Menos despidos abruptos que en cierre.',color:'var(--green)'},
+      {icon:'🏦',name:'Acreedores',impact:'Un inversor de peso restaura la confianza. Más probabilidad de recuperar su inversión.',color:'var(--teal)'},
+      {icon:'📈',name:'Accionistas',impact:'Dilución importante — el socio entra a precios muy bajos. Pero la empresa tiene futuro.',color:'var(--yellow)'},
+      {icon:'🚗',name:'Clientes',impact:'La entrada de un socio sólido elimina la incertidumbre. Las garantías tienen respaldo.',color:'var(--green)'},
+    ],
+    narrative:'callout-warn',
+    narrativeText:'<strong>El problema de la C sola: nadie quiere entrar sin que se arregle la deuda.</strong> Ningún inversor serio pondrá capital en una empresa con 8.820M de deuda a tipos altos sin antes saber que esa deuda se va a reestructurar. Es demasiado riesgo. El socio solo entra si va acompañado de un plan creíble de reestructuración. Además, atraer inversores con la acción a 4$ exige ceder el control a condiciones muy favorables para ellos.',
+    problems:[
+      {title:'⚠ ¿Quién entra en estas condiciones?',text:'Con deuda de 8.820M, FCO negativo y patrimonio negativo, los únicos inversores dispuestos son fondos de deuda distressed que exigen retornos muy elevados y control total. No es el perfil ideal de socio.'},
+      {title:'⚠ La deuda sigue estando ahí',text:'El capital nuevo ayuda a sobrevivir, pero no elimina 8.820M de deuda. Sin reestructuración paralela, el problema se pospone, no se resuelve.'},
+    ]
+  }
+};
+
+let selectedOpt = null;
+function selectOption(opt){
+  selectedOpt = opt;
+  document.querySelectorAll('.sim-opt').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('opt-'+opt).classList.add('selected');
+  renderDecision(opt);
+  document.getElementById('sim-result-container').style.display='block';
+  document.getElementById('sim-compare').style.display='block';
+  document.getElementById('sim-recommendation').style.display='block';
+  buildCompareTable();
+  setTimeout(()=>{
+    document.getElementById('sim-result-container').scrollIntoView({behavior:'smooth',block:'start'});
+  },100);
+}
+
+function renderDecision(opt){
+  const d = decisions[opt];
+  document.getElementById('sim-result-header').style.background = d.headerBg;
+  document.getElementById('sim-result-icon').textContent = d.icon;
+  document.getElementById('sim-result-title').textContent = d.title;
+  document.getElementById('sim-result-subtitle').textContent = d.subtitle;
+  document.getElementById('sim-result-verdict').innerHTML = d.verdict;
+
+  // impact rows
+  const ir = document.getElementById('impact-rows');
+  ir.innerHTML='';
+  d.impacts.forEach(imp=>{
+    const row=document.createElement('div');
+    row.className='impact-row';
+    row.innerHTML=`
+      <div class="impact-label">${imp.label}</div>
+      <div class="impact-bar-wrap">
+        <div class="impact-bar-track">
+          <div class="impact-bar-fill" style="width:${imp.val}%;background:${imp.color};"></div>
+        </div>
+      </div>
+      <div class="impact-val" style="color:${imp.color};">${imp.note}</div>
+    `;
+    ir.appendChild(row);
+  });
+
+  // stakeholders
+  const sg = document.getElementById('stakeholder-grid');
+  sg.innerHTML='';
+  d.stakeholders.forEach(s=>{
+    const card=document.createElement('div');
+    card.className='sh-card';
+    card.innerHTML=`
+      <div class="sh-icon">${s.icon}</div>
+      <div class="sh-name">${s.name}</div>
+      <div class="sh-impact">${s.impact}</div>
+      <div class="sh-meter">
+        <div class="sh-meter-bar"><div class="sh-meter-fill" style="background:${s.color};width:70%;"></div></div>
+      </div>
+    `;
+    sg.appendChild(card);
+  });
+
+  // narrative
+  const nav = document.getElementById('sim-narrative');
+  nav.className = 'callout '+d.narrative;
+  nav.innerHTML = d.narrativeText;
+
+  // problems
+  const sp = document.getElementById('sim-problems');
+  sp.innerHTML='';
+  d.problems.forEach(p=>{
+    const box=document.createElement('div');
+    box.style.cssText='background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1rem 1.2rem;margin-bottom:0.75rem;';
+    box.innerHTML=`<div style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--yellow);letter-spacing:0.1em;margin-bottom:0.4rem;">${p.title}</div><div style="font-size:0.8rem;color:var(--muted2);line-height:1.5;">${p.text}</div>`;
+    sp.appendChild(box);
+  });
+}
+
+function buildCompareTable(){
+  const el = document.getElementById('compare-table');
+  if(el.children.length>0) return;
+  const rows=[
+    {label:'Empleos salvados',A:'0%',B:'~75%',C:'~90%',Ac:'var(--red)',Bc:'var(--yellow)',Cc:'var(--green)'},
+    {label:'Recuperación acreedores',A:'~55%',B:'~80%',C:'~80%',Ac:'var(--yellow)',Bc:'var(--green)',Cc:'var(--green)'},
+    {label:'Moat preservado',A:'No',B:'Parcial',C:'Sí',Ac:'var(--red)',Bc:'var(--yellow)',Cc:'var(--green)'},
+    {label:'Caja necesaria',A:'0',B:'~847M',C:'~600M+',Ac:'var(--green)',Bc:'var(--red)',Cc:'var(--yellow)'},
+    {label:'Probabilidad éxito',A:'Seguro (liquidación)',B:'Media (requiere cooperación)',C:'Media-alta (con B)',Ac:'var(--muted)',Bc:'var(--yellow)',Cc:'var(--green)'},
+    {label:'Resuelve deuda',A:'No (venta activos)',B:'Sí (parcialmente)',C:'No (solo la pospone)',Ac:'var(--red)',Bc:'var(--green)',Cc:'var(--yellow)'},
+    {label:'Recomendación',A:'Solo si todo falla',B:'Necesaria, con financiación',C:'Necesaria, con reestructuración',Ac:'var(--red)',Bc:'var(--yellow)',Cc:'var(--yellow)'},
+  ];
+  rows.forEach(r=>{
+    const row=document.createElement('div');
+    row.style.cssText='display:grid;grid-template-columns:140px repeat(3,1fr);gap:1px;background:var(--border);margin-top:1px;';
+    const cells=[
+      {t:r.label,c:'var(--muted2)',bg:'var(--surface2)'},
+      {t:r.A,c:r.Ac,bg:'var(--surface)'},
+      {t:r.B,c:r.Bc,bg:'var(--surface)'},
+      {t:r.C,c:r.Cc,bg:'var(--surface)'},
+    ];
+    cells.forEach((cell,i)=>{
+      const td=document.createElement('div');
+      td.style.cssText=`background:${cell.bg};padding:0.65rem 0.9rem;font-size:${i===0?'0.78rem':'0.75rem'};color:${cell.c};line-height:1.4;font-family:${i===0?'inherit':'\'DM Mono\',monospace'};`;
+      td.textContent=cell.t;
+      row.appendChild(td);
+    });
+    el.appendChild(row);
+  });
+}
+
+// ── REVEAL TOGGLE ──
+function toggleReveal(card){
+  card.classList.toggle('open');
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',()=>{
+  goTo(0);
+});
+</script>
+</body>
+</html>
